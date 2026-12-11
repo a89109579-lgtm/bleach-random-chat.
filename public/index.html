@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>블리치 랜챗</title>
+<style>
+:root{--orange:#ff6500;--deep:#d94a12;--black:#050505;--white:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#080808}
+body{background:linear-gradient(145deg,#ff6900 0%,#f65b00 55%,#ce3e17 100%);min-height:100svh}
+button,input{font:inherit}
+button{cursor:pointer}
+#home{min-height:100svh;padding:30px 5.5vw 42px;display:block}
+.brand{display:inline-block;background:#050505;border-radius:14px;padding:9px 20px 12px;margin:0 0 5.2vh 0}
+.brand span{font-size:clamp(30px,8vw,58px);font-weight:1000;letter-spacing:-3px;color:#050505;-webkit-text-stroke:2px white;text-shadow:3px 3px 0 white,-3px -3px 0 white,3px -3px 0 white,-3px 3px 0 white;line-height:1.25}
+.frame{width:min(100%,840px);margin:0 auto;background:white;padding:clamp(16px,3vw,30px);border-radius:3px}
+.inner{background:linear-gradient(150deg,#ff6b00,#d94a17);padding:clamp(14px,3vw,30px);min-height:70vh;position:relative;overflow:hidden}
+.inner:after{content:"";position:absolute;right:-10%;bottom:4%;width:48%;height:10px;background:#050505;transform:rotate(-48deg);box-shadow:0 24px 0 #050505;pointer-events:none}
+.filters{display:flex;justify-content:center;gap:clamp(10px,4vw,38px);align-items:center;flex-wrap:wrap;padding:20px 0 34px;border-bottom:12px solid white;margin-bottom:28px}
+.filter{background:#fff;border:5px solid #050505;border-radius:4px;padding:13px 17px;min-height:78px;font-size:clamp(20px,5vw,37px);font-weight:900;color:#050505}
+.filter.active{background:#050505;color:#fff;box-shadow:inset 0 0 0 2px white}
+.panel{position:relative;z-index:1;border:5px solid #050505;background:#fff;width:100%;aspect-ratio:1/1.08;overflow:hidden}
+.panel img{display:block;width:100%;height:100%;object-fit:cover}
+.panel .placeholder{height:100%;display:grid;place-items:center;background:#eee;color:#111;font-size:22px;font-weight:bold;text-align:center;padding:20px}
+.match{display:block;position:relative;z-index:2;width:min(76%,570px);margin:10px auto 0;background:#fff;border:5px solid #050505;border-radius:4px;padding:19px 12px;font-size:clamp(27px,6vw,43px);font-weight:1000;box-shadow:9px 9px 0 #050505}
+.match:active{transform:translate(4px,4px);box-shadow:4px 4px 0 #050505}
+#chat{display:none;min-height:100svh;padding:28px 18px 22px;position:relative}
+.chat-top{display:flex;justify-content:space-between;align-items:flex-start}
+.exit{background:#fff;border:4px solid #050505;padding:12px 24px;font-weight:1000;font-size:clamp(22px,5vw,34px)}
+.bleach-logo{font-weight:1000;font-size:clamp(30px,8vw,62px);letter-spacing:-3px;color:#050505;text-shadow:3px 3px 0 white}
+.chat-body{max-width:720px;margin:18vh auto 0;display:flex;flex-direction:column;gap:clamp(34px,7vh,70px)}
+.bubble{position:relative;background:#fff;border:3px solid #050505;border-radius:16px;padding:17px 22px;min-height:74px;width: min(56%,340px);font-weight:800;font-size:clamp(17px,4.4vw,23px);display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}
+.bubble.left{align-self:flex-start;margin-left:3%}
+.bubble.right{align-self:flex-end;margin-right:3%}
+.bubble.left:before{content:"";position:absolute;left:-21px;top:5px;border-style:solid;border-width:0 22px 17px 0;border-color:transparent #050505 transparent transparent}
+.bubble.left:after{content:"";position:absolute;left:-15px;top:8px;border-style:solid;border-width:0 17px 12px 0;border-color:transparent white transparent transparent}
+.bubble.right:before{content:"";position:absolute;right:-21px;top:5px;border-style:solid;border-width:0 0 17px 22px;border-color:transparent transparent transparent #050505}
+.bubble.right:after{content:"";position:absolute;right:-15px;top:8px;border-style:solid;border-width:0 0 12px 17px;border-color:transparent transparent transparent white}
+.chat-compose{position:fixed;bottom:18px;left:18px;right:18px;max-width:720px;margin:auto;display:flex;gap:8px;z-index:3}
+.chat-compose input{min-width:0;flex:1;border:3px solid #050505;border-radius:8px;padding:14px;background:#fff;font-size:16px}
+.chat-compose button{border:3px solid #050505;background:#fff;font-weight:900;padding:0 18px}
+.status{position:fixed;left:0;right:0;bottom:82px;text-align:center;font-size:13px;font-weight:bold;color:#111}
+#waiting{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10;align-items:center;justify-content:center;padding:25px}
+.wait-card{background:white;border:5px solid #050505;padding:30px 22px;text-align:center;width:min(100%,360px);box-shadow:9px 9px #050505}
+.wait-card h2{margin:0 0 12px;font-size:26px}
+.wait-card p{font-weight:700}
+.wait-card button{background:#ff6500;border:3px solid #050505;padding:10px 24px;font-weight:900}
+@media(min-width:700px){#home{padding-top:34px}.panel{aspect-ratio:1.15/1}.chat-body{margin-top:10vh}}
+</style>
+</head>
+<body>
+<main id="home">
+  <div class="brand"><span>블리치 랜챗</span></div>
+  <section class="frame"><div class="inner">
+    <nav class="filters" aria-label="대화 취향">
+      <button class="filter" data-type="드림">드림</button>
+      <button class="filter" data-type="코스어">코스어</button>
+      <button class="filter" data-type="유사">유사</button>
+      <button class="filter" data-type="작품중심">작품중심</button>
+    </nav>
+    <div class="panel">
+      <img src="manga-panel.jpg" alt="블리치 만화 패널" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+      <div class="placeholder" style="display:none">manga-panel.jpg<br>이미지를 public 폴더에 넣어주세요</div>
+    </div>
+    <button class="match" id="matchBtn">매칭</button>
+  </div></section>
+</main>
+
+<section id="chat">
+  <div class="chat-top">
+    <button class="exit" id="exitBtn">종료</button>
+    <div class="bleach-logo">BLEACH</div>
+  </div>
+  <div class="chat-body" id="messages">
+    <div class="bubble left">안녕하세요</div>
+    <div class="bubble right">안녕하세요!</div>
+    <div class="bubble left">블리치 좋아하세요?</div>
+    <div class="bubble right">네, 완전 좋아해요.</div>
+  </div>
+  <div class="status" id="status">상대방과 연결되었습니다.</div>
+  <form class="chat-compose" id="messageForm">
+    <input id="messageInput" maxlength="300" placeholder="메시지를 입력하세요..." autocomplete="off">
+    <button type="submit">전송</button>
+  </form>
+</section>
+
+<div id="waiting"><div class="wait-card"><h2>상대방을 찾는 중...</h2><p>같은 취향의 블리치 팬을 찾고 있어요.</p><button id="cancelBtn">취소</button></div></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = (typeof io === "function") ? io() : null;
+const selected = new Set();
+document.querySelectorAll(".filter").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const type=btn.dataset.type;
+    if(selected.has(type)){selected.delete(type);btn.classList.remove("active")}
+    else{selected.add(type);btn.classList.add("active")}
+  });
+});
+const home=document.getElementById("home"), chat=document.getElementById("chat");
+const waiting=document.getElementById("waiting"), statusEl=document.getElementById("status");
+let connected=false;
+function showChat(){waiting.style.display="none";home.style.display="none";chat.style.display="block";statusEl.textContent="상대방과 연결되었습니다."}
+function showHome(){home.style.display="block";chat.style.display="none";waiting.style.display="none";if(socket)socket.emit("leave");connected=false}
+document.getElementById("matchBtn").addEventListener("click",()=>{
+  waiting.style.display="flex";
+  if(socket){socket.emit("find-partner",{categories:[...selected]})}
+  else{setTimeout(()=>{showChat();statusEl.textContent="미리보기 모드입니다. 서버를 연결하면 실제 랜덤채팅이 가능합니다.";},700)}
+});
+document.getElementById("cancelBtn").addEventListener("click",()=>{if(socket)socket.emit("cancel-search");waiting.style.display="none"});
+document.getElementById("exitBtn").addEventListener("click",showHome);
+function addMessage(text,side){
+  const bubble=document.createElement("div");bubble.className="bubble "+side;bubble.textContent=text;
+  document.getElementById("messages").appendChild(bubble);bubble.scrollIntoView({behavior:"smooth",block:"end"});
+}
+document.getElementById("messageForm").addEventListener("submit",e=>{
+  e.preventDefault();const input=document.getElementById("messageInput");const value=input.value.trim();if(!value)return;
+  addMessage(value,"right");if(socket&&connected)socket.emit("chat-message",value);input.value="";
+});
+if(socket){
+ socket.on("matched",()=>{connected=true;showChat();document.getElementById("messages").innerHTML="";});
+ socket.on("chat-message",msg=>addMessage(String(msg).slice(0,300),"left"));
+ socket.on("partner-left",()=>{connected=false;statusEl.textContent="상대방이 대화를 종료했습니다.";});
+ socket.on("waiting",()=>{statusEl.textContent="상대방을 찾는 중입니다...";});
+ socket.on("connect_error",()=>{statusEl.textContent="서버에 연결할 수 없습니다.";});
+}
+</script>
+</body></html>
